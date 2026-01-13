@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RiskIntellect Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Plotly.js for charts -->
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+    
+    <!-- Cytoscape.js for graph visualization -->
+    <script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="header-content">
+                <h1><i class="fas fa-shield-alt"></i> RiskIntellect</h1>
+                <p class="subtitle">Risk Analytics & Intelligence Platform</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Left Sidebar - Upload Section -->
+            <aside class="sidebar">
+                <div class="card upload-card">
+                    <h2><i class="fas fa-upload"></i> Data Upload</h2>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag & drop file here or click to browse</p>
+                        <input type="file" id="fileInput" accept=".csv,.json,.txt,.xlsx" style="display: none;">
+                        <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                            Select File
+                        </button>
+                    </div>
+                    <div class="text-input-section">
+                        <label for="textInput">Or enter text directly:</label>
+                        <textarea id="textInput" rows="4" placeholder="Enter risk description text..."></textarea>
+                    </div>
+                    <div class="options-section">
+                        <label>
+                            <input type="checkbox" id="includeGraph" checked> Include Graph
+                        </label>
+                        <label>
+                            <input type="checkbox" id="includeForecast" checked> Include Forecast
+                        </label>
+                        <label>
+                            <input type="checkbox" id="includePDF" checked> Generate PDF
+                        </label>
+                    </div>
+                    <button class="btn btn-success" id="analyzeBtn" onclick="executeWorkflow()">
+                        <i class="fas fa-play"></i> Analyze Risk
+                    </button>
+                    <div id="uploadStatus" class="status-message"></div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card stats-card" id="quickStats" style="display: none;">
+                    <h3><i class="fas fa-chart-line"></i> Quick Stats</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Severity:</span>
+                        <span class="stat-value" id="severityValue">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Category:</span>
+                        <span class="stat-value" id="categoryValue">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Status:</span>
+                        <span class="stat-value" id="statusValue">-</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <div class="content-area">
+                <!-- Risk Matrix Section -->
+                <section class="card matrix-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-th"></i> Risk Matrix</h2>
+                        <button class="btn btn-icon" onclick="refreshMatrix()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                    <div id="riskMatrix" class="chart-container"></div>
+                </section>
+
+                <!-- Forecast Section -->
+                <section class="card forecast-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-chart-line"></i> Forecast Trends</h2>
+                        <div class="forecast-controls">
+                            <select id="forecastPeriod" onchange="updateForecast()">
+                                <option value="30">30 Days</option>
+                                <option value="60">60 Days</option>
+                                <option value="90">90 Days</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="forecastChart" class="chart-container"></div>
+                </section>
+
+                <!-- Knowledge Graph Section -->
+                <section class="card graph-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-project-diagram"></i> Knowledge Graph</h2>
+                        <div class="graph-controls">
+                            <button class="btn btn-sm" onclick="resetGraphLayout()">
+                                <i class="fas fa-expand-arrows-alt"></i> Reset Layout
+                            </button>
+                            <button class="btn btn-sm" onclick="exportGraph()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div id="knowledgeGraph" class="graph-container"></div>
+                </section>
+
+                <!-- PDF Download Section -->
+                <section class="card pdf-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-file-pdf"></i> Reports</h2>
+                    </div>
+                    <div class="pdf-section">
+                        <p>Download comprehensive PDF report with all analysis results.</p>
+                        <button class="btn btn-primary btn-large" id="downloadPdfBtn" onclick="downloadPDF()" disabled>
+                            <i class="fas fa-download"></i> Download PDF Report
+                        </button>
+                        <div id="pdfStatus" class="status-message"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Processing workflow...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
